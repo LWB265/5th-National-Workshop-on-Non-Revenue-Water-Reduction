@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Water Boards — Event Registration</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue-deep:   #003F7D;
+      --blue-mid:    #0063C6;
+      --blue-bright: #0891E2;
+      --blue-light:  #E0F2FE;
+      --blue-pale:   #F0F8FF;
+      --white:       #FFFFFF;
+      --gray-100:    #F4F6F9;
+      --gray-200:    #E4E9F0;
+      --gray-400:    #94A3B8;
+      --gray-600:    #475569;
+      --gray-800:    #1E293B;
+      --success:     #0D9488;
+      --radius:      10px;
+    }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--white); color: var(--gray-800); min-height: 100vh; }
+    .page { display: none; min-height: 100vh; }
+    .page.active { display: flex; flex-direction: column; }
+
+    /* ===== ORGANIZER ===== */
+    .org-header {
+      background: var(--blue-deep); padding: 0 48px;
+      display: flex; align-items: center; justify-content: space-between; height: 68px;
+    }
+    .logo-wrap { display: flex; align-items: center; gap: 12px; }
+    .logo-icon { width: 38px; height: 38px; background: var(--blue-bright); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+    .logo-text { font-family: 'Fraunces', serif; font-size: 1.15rem; color: #fff; }
+    .logo-text span { color: #7DD3FC; }
+    .header-badge { background: rgba(255,255,255,0.12); color: #CBD5E1; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 12px; border-radius: 100px; border: 1px solid rgba(255,255,255,0.15); }
+
+    .hero-band {
+      background: linear-gradient(135deg, var(--blue-deep) 0%, var(--blue-mid) 60%, var(--blue-bright) 100%);
+      padding: 52px 48px 80px; position: relative; overflow: hidden;
+    }
+    .hero-band::before { content: ''; position: absolute; bottom: -40px; left: -5%; width: 110%; height: 80px; background: var(--white); border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+    .ripple { position: absolute; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.12); pointer-events: none; }
+    .r1 { width: 300px; height: 300px; right: -80px; top: -80px; }
+    .r2 { width: 480px; height: 480px; right: -180px; top: -180px; }
+    .r3 { width: 660px; height: 660px; right: -280px; top: -280px; }
+    .hero-tag { display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); color: #BAE6FD; font-size: 0.73rem; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; padding: 5px 14px; border-radius: 100px; margin-bottom: 20px; }
+    .hero-title { font-family: 'Fraunces', serif; font-size: clamp(2rem,4vw,3rem); font-weight: 900; color: #fff; line-height: 1.15; margin-bottom: 12px; position: relative; z-index: 1; }
+    .hero-sub { color: #BAE6FD; font-size: 1rem; max-width: 520px; line-height: 1.7; position: relative; z-index: 1; }
+
+    .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; max-width: 1060px; margin: 0 auto; padding: 40px 40px 60px; }
+    @media (max-width: 780px) { .main-grid { grid-template-columns: 1fr; padding: 28px 20px 48px; } .hero-band { padding: 36px 20px 70px; } .org-header { padding: 0 20px; } }
+
+    .card { background: var(--white); border: 1px solid var(--gray-200); border-radius: 16px; padding: 32px; box-shadow: 0 4px 24px rgba(0,63,125,0.07); }
+    .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+    .card-icon { width: 40px; height: 40px; background: var(--blue-light); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .card-title { font-family: 'Fraunces', serif; font-size: 1.15rem; font-weight: 700; color: var(--blue-deep); }
+    .card-sub { color: var(--gray-400); font-size: 0.84rem; margin-bottom: 26px; margin-left: 52px; }
+
+    label { display: block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--gray-600); margin-bottom: 7px; margin-top: 18px; }
+    label:first-of-type { margin-top: 0; }
+    input[type="text"], input[type="date"], input[type="time"], input[type="url"], textarea, select {
+      width: 100%; background: var(--gray-100); border: 1.5px solid var(--gray-200); border-radius: var(--radius);
+      color: var(--gray-800); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.93rem; padding: 11px 14px; outline: none; transition: border-color 0.2s, background 0.2s;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--blue-bright); background: var(--white); box-shadow: 0 0 0 3px rgba(8,145,226,0.1); }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .btn-blue { width: 100%; background: linear-gradient(135deg, var(--blue-deep), var(--blue-mid)); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 0.95rem; padding: 13px 24px; border: none; border-radius: var(--radius); cursor: pointer; margin-top: 20px; transition: opacity 0.2s, transform 0.15s; box-shadow: 0 4px 16px rgba(0,99,198,0.3); }
+    .btn-blue:hover { opacity: 0.92; transform: translateY(-2px); }
+    .btn-outline-blue { background: transparent; border: 1.5px solid var(--blue-mid); color: var(--blue-mid); font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 0.88rem; padding: 10px 20px; border-radius: var(--radius); cursor: pointer; transition: background 0.2s; width: 100%; margin-top: 8px; }
+    .btn-outline-blue:hover { background: var(--blue-light); }
+
+    .qr-card { align-items: center; text-align: center; }
+    #qr-placeholder { width: 200px; height: 200px; background: var(--gray-100); border: 2px dashed var(--gray-200); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--gray-400); font-size: 0.85rem; margin: 20px 0; }
+    #qr-display { display: none; flex-direction: column; align-items: center; gap: 14px; margin: 16px 0; width: 100%; }
+    #qrcode { background: white; padding: 14px; border-radius: 12px; border: 2px solid var(--gray-200); box-shadow: 0 4px 16px rgba(0,63,125,0.1); display: inline-block; }
+    .qr-event-label { font-family: 'Fraunces', serif; font-size: 1rem; color: var(--blue-deep); font-weight: 700; }
+    .qr-hint { color: var(--gray-400); font-size: 0.8rem; line-height: 1.6; max-width: 280px; }
+    .preview-url { background: var(--blue-pale); border: 1px solid var(--blue-light); border-radius: var(--radius); padding: 9px 14px; font-size: 0.75rem; color: var(--blue-mid); word-break: break-all; width: 100%; text-align: left; }
+
+    /* Google Sheets setup notice */
+    .sheets-notice {
+      background: #F0FDF4; border: 1.5px solid #BBF7D0; border-radius: 12px;
+      padding: 14px 16px; margin-top: 20px; font-size: 0.84rem; line-height: 1.6; color: #166534;
+    }
+    .sheets-notice strong { display: block; margin-bottom: 4px; font-size: 0.87rem; }
+
+    /* Script URL input highlight */
+    .script-input-wrap { position: relative; }
+    .script-input-wrap input { padding-right: 90px; border-color: #FCA5A5; background: #FFF5F5; }
+    .script-input-wrap input.connected { border-color: #6EE7B7; background: #F0FDF4; }
+    .script-input-wrap .status-tag {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+      padding: 3px 8px; border-radius: 6px;
+      background: #FEE2E2; color: #DC2626;
+    }
+    .script-input-wrap .status-tag.ok { background: #D1FAE5; color: #059669; }
+
+    /* ===== REGISTER PAGE ===== */
+    #register-page { background: var(--white); }
+    .reg-header { background: linear-gradient(135deg, var(--blue-deep) 0%, var(--blue-mid) 100%); position: relative; }
+    .reg-header-inner { max-width: 680px; margin: 0 auto; padding: 40px 24px 64px; position: relative; z-index: 1; }
+    .reg-header::after { content: ''; position: absolute; bottom: -40px; left: -5%; width: 110%; height: 80px; background: var(--white); border-radius: 50% 50% 0 0 / 100% 100% 0 0; z-index: 0; }
+    .water-icon { width: 56px; height: 56px; background: rgba(255,255,255,0.15); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.2); }
+    .reg-live-badge { display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); color: #BAE6FD; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 12px; border-radius: 100px; margin-bottom: 16px; }
+    .live-dot { width: 7px; height: 7px; background: #4ADE80; border-radius: 50%; animation: livepulse 2s infinite; }
+    @keyframes livepulse { 0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,0.5)}50%{box-shadow:0 0 0 6px rgba(74,222,128,0)} }
+    .reg-title { font-family: 'Fraunces', serif; font-size: clamp(1.8rem,5vw,2.6rem); font-weight: 900; color: #fff; line-height: 1.15; margin-bottom: 14px; }
+    .reg-meta-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .meta-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.12); color: #E0F2FE; font-size: 0.82rem; font-weight: 500; padding: 5px 12px; border-radius: 100px; border: 1px solid rgba(255,255,255,0.15); }
+
+    .reg-body { max-width: 680px; margin: 0 auto; padding: 28px 24px 60px; }
+    .section-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue-bright); margin-bottom: 18px; margin-top: 32px; display: flex; align-items: center; gap: 10px; }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--gray-200); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 18px; }
+
+    .submit-btn { background: linear-gradient(135deg, var(--blue-deep), var(--blue-bright)); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1rem; padding: 15px 32px; border: none; border-radius: var(--radius); cursor: pointer; width: 100%; margin-top: 16px; transition: opacity 0.2s, transform 0.15s; box-shadow: 0 6px 20px rgba(0,99,198,0.35); }
+    .submit-btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-2px); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .form-footer { display: flex; align-items: center; gap: 8px; justify-content: center; color: var(--gray-400); font-size: 0.78rem; margin-top: 16px; }
+
+    /* Spinner */
+    .spinner { display: inline-block; width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 8px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== SUCCESS PAGE ===== */
+    #success-page { background: var(--white); align-items: center; justify-content: center; }
+    .success-header { background: linear-gradient(135deg, var(--blue-deep), var(--blue-mid)); width: 100%; padding: 40px 24px 80px; text-align: center; position: relative; }
+    .success-header::after { content: ''; position: absolute; bottom: -40px; left: -5%; width: 110%; height: 80px; background: var(--white); border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+    .success-icon { width: 72px; height: 72px; background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.4); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 2rem; animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+    @keyframes popIn { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+    .success-title { font-family: 'Fraunces', serif; font-size: 2rem; color: #fff; margin-bottom: 8px; }
+    .success-sub { color: #BAE6FD; font-size: 0.95rem; }
+    .success-body { max-width: 500px; margin: 0 auto; padding: 52px 24px 48px; width: 100%; }
+    .ticket-card { background: var(--blue-pale); border: 2px solid var(--blue-light); border-radius: 16px; padding: 20px 24px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .ticket-label { color: var(--gray-400); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+    .ticket-num { font-family: 'Fraunces', serif; font-size: 1.4rem; color: var(--blue-deep); font-weight: 700; }
+    .ticket-stamp { background: var(--blue-deep); color: #fff; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 6px 12px; border-radius: 8px; }
+    .summary-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: 16px; overflow: hidden; margin-bottom: 24px; box-shadow: 0 2px 12px rgba(0,63,125,0.06); }
+    .summary-row { display: flex; justify-content: space-between; padding: 13px 20px; border-bottom: 1px solid var(--gray-200); font-size: 0.9rem; }
+    .summary-row:last-child { border-bottom: none; }
+    .sum-label { color: var(--gray-400); font-weight: 500; }
+    .sum-val { font-weight: 600; color: var(--gray-800); }
+    .back-btn { width: 100%; background: var(--blue-light); color: var(--blue-deep); font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 0.92rem; padding: 13px; border: none; border-radius: var(--radius); cursor: pointer; transition: background 0.2s; }
+    .back-btn:hover { background: #BFDBFE; }
+    .sheets-link { display: inline-flex; align-items: center; gap: 6px; color: var(--blue-mid); font-size: 0.82rem; font-weight: 600; margin-top: 12px; text-decoration: none; background: var(--blue-pale); border: 1px solid var(--blue-light); padding: 8px 14px; border-radius: var(--radius); transition: background 0.2s; }
+    .sheets-link:hover { background: var(--blue-light); }
+    .divider { border: none; border-top: 1px solid var(--gray-200); margin: 6px 0 24px; }
+
+    /* Error toast */
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; padding: 12px 20px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; display: none; z-index: 999; box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body>
+
+<!-- ===== ORGANIZER PAGE ===== -->
+<div class="page active" id="organizer-page">
+  <header class="org-header">
+    <div class="logo-wrap">
+      <div class="logo-icon">💧</div>
+      <span class="logo-text">Water<span>Boards</span> Portal</span>
+    </div>
+    <span class="header-badge">Organiser View</span>
+  </header>
+
+  <div class="hero-band">
+    <div class="ripple r1"></div><div class="ripple r2"></div><div class="ripple r3"></div>
+    <div class="hero-tag">🎫 Event Registration System</div>
+    <h1 class="hero-title">Set Up Your Event<br>&amp; Generate a QR Code</h1>
+    <p class="hero-sub">Fill in your event details and paste your Google Apps Script URL to start collecting registrations directly into Google Sheets.</p>
+  </div>
+
+  <div class="main-grid">
+    <!-- Left: Config -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">📋</div>
+        <h2 class="card-title">Event Configuration</h2>
+      </div>
+      <p class="card-sub">Enter your event details and connect Google Sheets.</p>
+
+      <label>Event / Meeting Name *</label>
+      <input type="text" id="evt-name" placeholder="e.g. National Water Boards Annual Meeting 2025" />
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div><label>Date *</label><input type="date" id="evt-date" /></div>
+        <div><label>Time</label><input type="time" id="evt-time" /></div>
+      </div>
+
+      <label>Venue / Location</label>
+      <input type="text" id="evt-venue" placeholder="e.g. Bingu International Convention Centre" />
+
+      <label>Description / Agenda</label>
+      <textarea id="evt-desc" placeholder="Brief description shown on the registration form…"></textarea>
+
+      <label>🔗 Google Apps Script URL *</label>
+      <div class="script-input-wrap">
+        <input type="text" id="script-url" placeholder="https://script.google.com/macros/s/YOUR_ID/exec" oninput="checkScriptURL(this)" />
+        <span class="status-tag" id="url-status">Not set</span>
+      </div>
+
+    
+
+      <button class="btn-blue" onclick="generateQR()">⚡ Generate QR Code</button>
+    </div>
+
+    <!-- Right: QR -->
+    <div class="card qr-card">
+      <div class="card-header" style="width:100%">
+        <div class="card-icon">📲</div>
+        <h2 class="card-title">Your QR Code</h2>
+      </div>
+      <p class="card-sub" style="margin-left:0;text-align:center">Share or print — attendees scan to register.</p>
+
+      <div id="qr-placeholder"><span>QR code will<br>appear here</span></div>
+
+      <div id="qr-display">
+        <div class="qr-event-label" id="qr-event-name"></div>
+        <div id="qrcode"></div>
+        <p class="qr-hint">Scan with any phone camera to open the registration form instantly.</p>
+        <div class="preview-url" id="form-url-display"></div>
+        <button class="btn-blue" onclick="previewForm()" style="margin-top:4px;">👁 Preview Registration Form</button>
+        <button class="btn-outline-blue" onclick="printQR()">🖨 Print QR Code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Setup Guide
+  <div style="max-width:1060px;margin:0 auto 60px;padding:0 40px">
+    <div class="card" style="border-left:4px solid var(--blue-bright)">
+      <div class="card-header">
+        <div class="card-icon">🛠</div>
+        <h2 class="card-title">Google Sheets Setup Guide (One-time, ~5 minutes)</h2>
+      </div>
+      <div style="margin-left:52px;margin-top:4px;line-height:2;color:var(--gray-600);font-size:0.9rem">
+        <p><strong style="color:var(--blue-deep)">Step 1</strong> — Go to <a href="https://sheets.google.com" target="_blank" style="color:var(--blue-mid)">sheets.google.com</a> and create a new spreadsheet. Name it <em>"Water Boards Registrations"</em>.</p>
+        <p><strong style="color:var(--blue-deep)">Step 2</strong> — Add these exact column headers in Row 1:</p>
+        <div style="background:var(--gray-100);border-radius:8px;padding:10px 16px;font-family:monospace;font-size:0.82rem;color:var(--gray-800);margin:6px 0 10px;overflow-x:auto;white-space:nowrap">
+          Timestamp &nbsp;|&nbsp; Ticket ID &nbsp;|&nbsp; First Name &nbsp;|&nbsp; Last Name &nbsp;|&nbsp; Email &nbsp;|&nbsp; Phone &nbsp;|&nbsp; Organisation &nbsp;|&nbsp; Job Title &nbsp;|&nbsp; Department &nbsp;|&nbsp; Dietary &nbsp;|&nbsp; Source &nbsp;|&nbsp; Event
+        </div>
+        <p><strong style="color:var(--blue-deep)">Step 3</strong> — Click <strong>Extensions → Apps Script</strong>. Delete any existing code and paste this:</p>
+        <pre style="background:var(--gray-100);border-radius:10px;padding:16px;font-size:0.78rem;overflow-x:auto;color:var(--gray-800);margin:6px 0 10px;border:1px solid var(--gray-200)">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data  = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    data.timestamp, data.ticketId,   data.firstName, data.lastName,
+    data.email,     data.phone,      data.org,        data.jobTitle,
+    data.dept,      data.dietary,    data.source,     data.event
+  ]);
+  return ContentService
+    .createTextOutput(JSON.stringify({ result: "success" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: "ok" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        <p><strong style="color:var(--blue-deep)">Step 4</strong> — Click <strong>Deploy → New deployment</strong>. Set type to <em>Web App</em>. Set <em>"Execute as"</em> to <strong>Me</strong> and <em>"Who has access"</em> to <strong>Anyone</strong>. Click <strong>Deploy</strong> and copy the URL.</p>
+        <p><strong style="color:var(--blue-deep)">Step 5</strong> — Paste that URL into the <em>"Google Apps Script URL"</em> field above. You're live! 🎉</p>
+      </div>
+    </div>
+  </div>
+</div> -->
+
+<!-- ===== REGISTRATION FORM PAGE ===== -->
+<div class="page" id="register-page">
+  <div class="reg-header">
+    <div class="reg-header-inner">
+      <div class="water-icon">💧</div>
+      <div class="reg-live-badge"><div class="live-dot"></div> Registration Open</div>
+      <h1 class="reg-title" id="form-event-title">5th National WorkShop on Non-Revenue Water Registration</h1>
+      <div class="reg-meta-pills" id="reg-meta-pills"></div>
+    </div>
+  </div>
+
+  <div class="reg-body" style="margin-top:40px">
+    <p id="form-event-desc" style="color:var(--gray-600);line-height:1.75;font-size:0.93rem;margin-bottom:8px;display:none"></p>
+    <hr class="divider">
+
+    <form onsubmit="submitForm(event)">
+      <div class="section-label">Personal Details</div>
+      <div class="form-row">
+        <div class="form-group"><label>First Name *</label><input type="text" id="fname" placeholder="Enter first name" required /></div>
+        <div class="form-group"><label>Last Name *</label><input type="text" id="lname" placeholder="Enter last name" required /></div>
+      </div>
+      <div class="form-group"><label>Email Address *</label><input type="text" id="email" placeholder="Enter a valid email address" required /></div>
+      <div class="form-group"><label>Phone Number *</label><input type="text" id="phone" placeholder="+265 xxx xxx xxx" required/></div>
+
+      <div class="section-label">Professional Details</div>
+      <div class="form-group"><label>Water Board / Organisation *</label><input type="text" id="org" placeholder="e.g. Northern Region Water Board" required /></div>
+      <div class="form-row">
+        <div class="form-group"><label>Job Title</label><input type="text" id="jobtitle" placeholder="e.g. Chief Engineer" /></div>
+        <div class="form-group"><label>Department</label><input type="text" id="dept" placeholder="e.g. Operations" /></div>
+      </div>
+
+      <!-- <div class="section-label">Preferences</div>
+      <div class="form-group">
+        <label>Dietary / Special Requirements</label>
+        <select id="dietary">
+          <option value="">None</option>
+          <option value="Vegetarian">Vegetarian</option>
+          <option value="Vegan">Vegan</option>
+          <option value="Halal">Halal</option>
+          <option value="Kosher">Kosher</option>
+          <option value="Gluten-Free">Gluten-Free</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>How did you hear about this meeting?</label>
+        <select id="source">
+          <option value="">Select…</option>
+          <option value="Official Notice / Circular">Official Notice / Circular</option>
+          <option value="Email Invitation">Email Invitation</option>
+          <option value="Colleague">Colleague</option>
+          <option value="Website">Website</option>
+          <option value="Other">Other</option>
+        </select>
+      </div> -->
+
+      <button type="submit" class="submit-btn" id="submit-btn">Submit Registration →</button>
+    </form>
+    <p class="form-footer">🔒 Your information is kept confidential and used only for event coordination.</p>
+  </div>
+</div>
+
+<!-- ===== SUCCESS PAGE ===== -->
+<div class="page" id="success-page">
+  <div class="success-header">
+    <div class="success-icon">✓</div>
+    <h2 class="success-title">Registration Confirmed!</h2>
+    <p class="success-sub">Your attendance has been successfully recorded in our system.</p>
+  </div>
+  <div class="success-body" style="margin-top:48px">
+    <div class="ticket-card">
+      <div>
+        <div class="ticket-label">Ticket Number</div>
+        <div class="ticket-num" id="ticket-id">—</div>
+      </div>
+      <div class="ticket-stamp">Saved to Sheets ✓</div>
+    </div>
+    <div class="summary-card" id="attendee-summary"></div>
+    <a href="#" class="sheets-link" id="sheets-open-link" target="_blank" style="display:none">📊 Open Google Sheet to view all registrations</a>
+    <br>
+    <button class="back-btn" onclick="goBackToForm()" style="margin-top:16px">+ Register Another Attendee</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  let eventData = {};
+  let scriptURL  = '';
+  let sheetsURL  = '';
+
+  /* ---- Script URL checker ---- */
+  function checkScriptURL(input) {
+    const val = input.value.trim();
+    const tag = document.getElementById('url-status');
+    if (val.startsWith('https://script.google.com/macros/s/') && val.endsWith('/exec')) {
+      input.classList.add('connected');
+      tag.textContent = 'Ready ✓';
+      tag.classList.add('ok');
+      scriptURL = val;
+    } else {
+      input.classList.remove('connected');
+      tag.textContent = 'Not set';
+      tag.classList.remove('ok');
+      scriptURL = '';
+    }
+  }
+
+  /* ---- Generate QR ---- */
+  function generateQR() {
+    const name = document.getElementById('evt-name').value.trim();
+    if (!name) { showToast('Please enter an event name first.'); return; }
+    const sUrl = document.getElementById('script-url').value.trim();
+    if (!sUrl || !sUrl.startsWith('https://script.google.com')) {
+      if (!confirm('No Google Apps Script URL set — registrations will NOT be saved to Google Sheets.\n\nContinue anyway for preview?')) return;
+    }
+    scriptURL = sUrl;
+    eventData = {
+      name,
+      date:  document.getElementById('evt-date').value,
+      time:  document.getElementById('evt-time').value,
+      venue: document.getElementById('evt-venue').value.trim(),
+      desc:  document.getElementById('evt-desc').value.trim(),
+      scriptURL
+    };
+
+    const params = new URLSearchParams();
+    params.set('register', '1');
+    ['name','date','time','venue','desc','scriptURL'].forEach(k => { if (eventData[k]) params.set(k, eventData[k]); });
+    const formURL = window.location.href.split('?')[0] + '?' + params.toString();
+
+    document.getElementById('qr-placeholder').style.display = 'none';
+    document.getElementById('qr-display').style.display = 'flex';
+    document.getElementById('qr-event-name').textContent = name;
+    document.getElementById('form-url-display').textContent = formURL;
+
+    const qrDiv = document.getElementById('qrcode');
+    qrDiv.innerHTML = '';
+    new QRCode(qrDiv, { text: formURL, width: 200, height: 200, colorDark: '#003F7D', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+  }
+
+  function previewForm() {
+    const params = new URLSearchParams();
+    params.set('register', '1');
+    ['name','date','time','venue','desc','scriptURL'].forEach(k => { if (eventData[k]) params.set(k, eventData[k]); });
+    openRegisterPage(params);
+  }
+
+  function printQR() {
+    const canvas = document.querySelector('#qrcode canvas');
+    const img    = document.querySelector('#qrcode img');
+    const src = canvas ? canvas.toDataURL() : (img ? img.src : '');
+    if (!src) return;
+    const w = window.open('', '_blank');
+    w.document.write(`<html><head><title>QR – ${eventData.name}</title></head>
+    <body style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:sans-serif;background:#fff;gap:20px;padding:40px">
+      <div style="font-size:1.8rem">💧</div>
+      <h2 style="font-size:1.3rem;color:#003F7D;text-align:center">${eventData.name}</h2>
+      <img src="${src}" style="width:260px;height:260px;border:2px solid #E4E9F0;border-radius:12px;padding:12px"/>
+      <p style="color:#475569;font-size:0.9rem;text-align:center">Scan to register for the event</p>
+      <script>window.onload=()=>window.print()<\/script>
+    </body></html>`);
+    w.document.close();
+  }
+
+  /* ---- Open register page ---- */
+  function openRegisterPage(params) {
+    const name = params.get('name') || 'Event Registration';
+    document.getElementById('form-event-title').textContent = name;
+    scriptURL = params.get('scriptURL') || '';
+
+    const pills = [];
+    const date  = params.get('date');
+    const time  = params.get('time');
+    const venue = params.get('venue');
+    const desc  = params.get('desc');
+
+    if (date)  pills.push('📅 ' + new Date(date+'T00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+    if (time)  { const [h,m]=time.split(':'); const hr=+h; pills.push('🕐 '+`${hr%12||12}:${m} ${hr>=12?'PM':'AM'}`); }
+    if (venue) pills.push('📍 '+venue);
+
+    document.getElementById('reg-meta-pills').innerHTML = pills.map(p=>`<span class="meta-pill">${p}</span>`).join('');
+    if (desc) { const el=document.getElementById('form-event-desc'); el.textContent=desc; el.style.display='block'; }
+    showPage('register-page');
+  }
+
+  /* ---- Submit form → Google Sheets ---- */
+  async function submitForm(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Saving…';
+
+    const ticketId = 'WB-' + Math.random().toString(36).toUpperCase().slice(2,8);
+    const eventTitle = document.getElementById('form-event-title').textContent;
+
+    const payload = {
+      timestamp: new Date().toLocaleString(),
+      ticketId,
+      firstName:  document.getElementById('fname').value.trim(),
+      lastName:   document.getElementById('lname').value.trim(),
+      email:      document.getElementById('email').value.trim(),
+      phone:      document.getElementById('phone').value.trim(),
+      org:        document.getElementById('org').value.trim(),
+      jobTitle:   document.getElementById('jobtitle').value.trim(),
+      dept:       document.getElementById('dept').value.trim(),
+      
+      event:      eventTitle
+    };
+
+    /* Send to Google Sheets */
+    if (scriptURL && scriptURL.startsWith('https://script.google.com')) {
+      try {
+        await fetch(scriptURL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.warn('Sheets submission error (may still have succeeded):', err);
+      }
+    }
+
+    /* Show success */
+    document.getElementById('ticket-id').textContent = ticketId;
+
+    const rows = [
+      ['Name', `${payload.firstName} ${payload.lastName}`],
+      ['Email', payload.email],
+      ...(payload.phone ? [['Phone', payload.phone]] : []),
+      ['Organisation', payload.org],
+      ...(payload.jobTitle ? [['Job Title', payload.jobTitle]] : []),
+      ...(payload.dept     ? [['Department', payload.dept]]     : []),
+     
+      ['Event', eventTitle],
+      ['Registered', payload.timestamp]
+    ];
+
+    document.getElementById('attendee-summary').innerHTML = rows.map(([l,v]) =>
+      `<div class="summary-row"><span class="sum-label">${l}</span><span class="sum-val">${v}</span></div>`
+    ).join('');
+
+    btn.disabled = false;
+    btn.innerHTML = 'Complete Registration →';
+    showPage('success-page');
+  }
+
+  function goBackToForm() {
+    ['fname','lname','email','phone','org','jobtitle','dept'].forEach(id => document.getElementById(id).value='');
+    ['dietary','source'].forEach(id => document.getElementById(id).value='');
+    showPage('register-page');
+  }
+
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => t.style.display='none', 3500);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('register') === '1') openRegisterPage(params);
+    document.getElementById('evt-date').value = new Date().toISOString().split('T')[0];
+  });
+</script>
+</body>
+</html>
